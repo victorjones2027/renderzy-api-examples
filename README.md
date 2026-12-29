@@ -2,6 +2,8 @@
 
 Zero-dependency quickstart examples for the [Renderzy REST API v1](https://renderzy.com/docs/) — pay-per-clip AI video and image generation with no monthly subscription.
 
+![Automated First-Frame Image-to-Video (I2V) Async API Flow](docs/assets/chart-i2v-api-flow.png)
+
 ## Supported Models
 
 | Model | `modelSlug` | Modality | Base Credits | Native Audio | Model Page |

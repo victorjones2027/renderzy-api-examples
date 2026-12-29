@@ -2,6 +2,8 @@
 
 All models share one non-expiring credit balance across both the web studio and REST API v1.
 
+![MiniMax H3 vs HappyWan vs Wan 3.0 (Pro & Starter Rates)](assets/chart-per-second-cost-2027.png)
+
 | Model | `modelSlug` | Modality | Base Credits | Native Audio | Official Page |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **MiniMax H3 Video** | `minimax-h3` | Text-to-Video / Image-to-Video | 5 cr (5s 768P-lite) | No | [renderzy.com/minimax-h3/](https://renderzy.com/minimax-h3/) |
