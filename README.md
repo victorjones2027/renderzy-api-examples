@@ -12,6 +12,8 @@ Copy-paste one zero-dependency file straight into your existing agent or batch s
 | [`adapters/python-agent-tool.py`](adapters/python-agent-tool.py) | **OpenAI Agents SDK / CrewAI / LangChain** | Pure Python stdlib tool + `OPENAI_TOOL_SCHEMA` + optional MP4 download |
 | [`adapters/cli-batch-render.mjs`](adapters/cli-batch-render.mjs) | **Agencies & Batch Creators (JSONL CLI)** | Bounded concurrency (`--concurrency 2`), per-job USD & `refunded: true` ledger summary |
 | [`examples/short-video-pipeline/`](examples/short-video-pipeline/) | **Faceless Shorts / UGC Storyboard CLI** | Renders 3-shot 15s vertical short (`~$1.49-$1.71`, 15 cr) + writes `concat.txt` & `ffmpeg` splice command (`--dry-run` works with no key) |
+| [`examples/make-com-blueprint/`](examples/make-com-blueprint/) | **Make.com (No-Code Agencies)** | Importable blueprint JSON (`Webhook -> HTTP 202 -> Repeater Poll -> MP4 Download` + `refunded` branch) |
+| [`examples/cursor-rule/renderzy-video.mdc`](examples/cursor-rule/renderzy-video.mdc) | **Cursor (`.cursor/rules/`)** | Drop-in `.mdc` rule wiring Cursor to `npx -y renderzy-mcp-server` & REST API v1 |
 | [`integrations/n8n/renderzy-video-workflow.json`](integrations/n8n/renderzy-video-workflow.json) | **n8n (Cloud / Self-Hosted)** | Built-in HTTP + Wait bounded async polling (no custom node required) |
 | [`renderzy-mcp-server`](https://www.npmjs.com/package/renderzy-mcp-server) | **Claude Desktop / Cursor / Windsurf / Claude Code** | `npx -y renderzy-mcp-server` (`v1.0.2` on npm & Official MCP Registry) |
 

@@ -1,0 +1,209 @@
+{
+  "name": "Renderzy Async AI Video Generator (Webhook -> Poll -> MP4)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": { "x": 0, "y": 0 },
+        "notes": "Send JSON: { \"modelSlug\": \"minimax-h3\", \"prompt\": \"...\", \"resolution\": \"768P-lite\", \"duration\": 5, \"ratio\": \"16:9\" }"
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "url": "https://renderzy.com/api/v1/generate",
+        "method": "post",
+        "headers": [
+          { "name": "Authorization", "value": "Bearer YOUR_RENDERZY_API_KEY" },
+          { "name": "Content-Type", "value": "application/json" }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "parseResponse": true,
+        "data": "{\"modelSlug\":\"{{ifempty(1.modelSlug; \"minimax-h3\")}}\",\"prompt\":\"{{replace(replace(1.prompt; \"\\\"\"; \"\\\\\\\"\"); newline; \" \")}}\",\"params\":{\"resolution\":\"{{ifempty(1.resolution; \"768P-lite\")}}\",\"duration\":{{ifempty(1.duration; 5)}},\"ratio\":\"{{ifempty(1.ratio; \"16:9\")}}\"}}"
+      },
+      "metadata": {
+        "designer": { "x": 300, "y": 0 },
+        "notes": "Returns HTTP 202 immediately with data.job.id and remaining credits."
+      }
+    },
+    {
+      "id": 3,
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "duration": 45
+      },
+      "metadata": {
+        "designer": { "x": 600, "y": 0 },
+        "notes": "Initial wait before first status poll (MiniMax H3 5s clips typically finish in 45-90s)."
+      }
+    },
+    {
+      "id": 4,
+      "module": "builtin:BasicRepeater",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "start": 1,
+        "repeats": 12,
+        "step": 1
+      },
+      "metadata": {
+        "designer": { "x": 900, "y": 0 },
+        "notes": "Bounded poll loop (max 12 x 15s = 180s after initial 45s sleep)."
+      }
+    },
+    {
+      "id": 5,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "url": "https://renderzy.com/api/v1/jobs/{{2.data.job.id}}",
+        "method": "get",
+        "headers": [
+          { "name": "Authorization", "value": "Bearer YOUR_RENDERZY_API_KEY" }
+        ],
+        "parseResponse": true
+      },
+      "metadata": {
+        "designer": { "x": 1200, "y": 0 },
+        "notes": "Reads data.job.status (queued | running | succeeded | failed), data.job.refunded, and data.job.downloadUrl."
+      }
+    },
+    {
+      "id": 6,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": { "designer": { "x": 1500, "y": 0 } },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "http:ActionGetFile",
+              "version": 3,
+              "parameters": {},
+              "mapper": {
+                "url": "{{5.data.job.downloadUrl}}?download=1",
+                "headers": [
+                  { "name": "Authorization", "value": "Bearer YOUR_RENDERZY_API_KEY" }
+                ]
+              },
+              "filter": {
+                "name": "Render Succeeded",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.data.job.status}}",
+                      "b": "succeeded",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": { "x": 1800, "y": -140 },
+                "notes": "Downloads binary MP4 (cached 12h on Renderzy). Chain directly to Google Drive, S3, or Slack."
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 8,
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "duration": 15
+              },
+              "filter": {
+                "name": "Still Queued Or Running",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.data.job.status}}",
+                      "b": "queued",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{5.data.job.status}}",
+                      "b": "running",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": { "x": 1800, "y": 40 },
+                "notes": "Pauses 15 seconds before the next repeater cycle."
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 9,
+              "module": "util:SetVariable2",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "name": "renderzy_failed_summary",
+                "scope": "roundtrip",
+                "value": "Failed job {{2.data.job.id}} (auto_refunded={{5.data.job.refunded}}): {{5.data.job.errorMessage}}"
+              },
+              "filter": {
+                "name": "Failed (Auto-Refunded)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.data.job.status}}",
+                      "b": "failed",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": { "x": 1800, "y": 200 },
+                "notes": "Logs terminal failure; Renderzy automatically refunds 100 percent of credits."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false
+    }
+  }
+}
