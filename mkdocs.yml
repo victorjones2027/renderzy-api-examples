@@ -1,5 +1,5 @@
 site_name: Renderzy REST API Examples
-site_description: Zero-dependency Python, Node.js, curl, OpenAPI 3.1, and Postman examples for Renderzy pay-per-clip AI video and image API.
+site_description: Zero-dependency Python, Node.js, TypeScript, n8n, curl, OpenAPI 3.1, and Postman examples for Renderzy pay-per-clip AI video and image API.
 site_url: https://renderzy.com/docs/
 repo_url: https://github.com/victorjones2027/renderzy-api-examples
 theme:
@@ -7,3 +7,4 @@ theme:
 nav:
   - Quickstart: index.md
   - Pricing & Models: models.md
+  - Integrations (TS / n8n / MCP): integrations.md

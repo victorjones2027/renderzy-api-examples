@@ -1,0 +1,258 @@
+{
+  "name": "Renderzy AI Video Async Polling (MiniMax H3 / HappyWan / Wan 3.0)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-api-key",
+              "name": "RENDERZY_API_KEY",
+              "value": "rzy_live_REPLACE_ME",
+              "type": "string"
+            },
+            {
+              "id": "cfg-model",
+              "name": "modelSlug",
+              "value": "minimax-h3",
+              "type": "string"
+            },
+            {
+              "id": "cfg-prompt",
+              "name": "prompt",
+              "value": "slow camera orbit around a glass perfume bottle in warm sunrise light",
+              "type": "string"
+            },
+            {
+              "id": "cfg-res",
+              "name": "resolution",
+              "value": "768P-lite",
+              "type": "string"
+            },
+            {
+              "id": "cfg-dur",
+              "name": "duration",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "cfg-ratio",
+              "name": "ratio",
+              "value": "16:9",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config-2",
+      "name": "Set Render Params",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://renderzy.com/api/v1/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.RENDERZY_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"modelSlug\": \"{{ $json.modelSlug }}\",\n  \"prompt\": \"{{ $json.prompt }}\",\n  \"params\": {\n    \"resolution\": \"{{ $json.resolution }}\",\n    \"duration\": {{ $json.duration }},\n    \"ratio\": \"{{ $json.ratio }}\"\n  }\n}",
+        "options": {}
+      },
+      "id": "http-generate-3",
+      "name": "POST /api/v1/generate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [640, 300]
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      },
+      "id": "wait-poll-4",
+      "name": "Wait 10s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://renderzy.com/api/v1/jobs/{{ $('POST /api/v1/generate').item.json.job.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Set Render Params').item.json.RENDERZY_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "http-poll-5",
+      "name": "GET /api/v1/jobs/:id",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-terminal",
+              "leftValue": "={{ $json.job.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-completed-6",
+      "name": "IF Completed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1320, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.job.downloadUrl }}?download=1",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Set Render Params').item.json.RENDERZY_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "http-download-7",
+      "name": "Download MP4 (12h Cache)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1580, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-failed",
+              "leftValue": "={{ $json.job.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-failed-8",
+      "name": "IF Failed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1580, 420]
+    },
+    {
+      "parameters": {},
+      "id": "noop-failed-9",
+      "name": "Stop (Auto-Refunded)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1820, 420]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [{ "node": "Set Render Params", "type": "main", "index": 0 }]
+      ]
+    },
+    "Set Render Params": {
+      "main": [
+        [{ "node": "POST /api/v1/generate", "type": "main", "index": 0 }]
+      ]
+    },
+    "POST /api/v1/generate": {
+      "main": [
+        [{ "node": "Wait 10s", "type": "main", "index": 0 }]
+      ]
+    },
+    "Wait 10s": {
+      "main": [
+        [{ "node": "GET /api/v1/jobs/:id", "type": "main", "index": 0 }]
+      ]
+    },
+    "GET /api/v1/jobs/:id": {
+      "main": [
+        [{ "node": "IF Completed", "type": "main", "index": 0 }]
+      ]
+    },
+    "IF Completed": {
+      "main": [
+        [{ "node": "Download MP4 (12h Cache)", "type": "main", "index": 0 }],
+        [{ "node": "IF Failed", "type": "main", "index": 0 }]
+      ]
+    },
+    "IF Failed": {
+      "main": [
+        [{ "node": "Stop (Auto-Refunded)", "type": "main", "index": 0 }],
+        [{ "node": "Wait 10s", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

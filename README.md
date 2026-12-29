@@ -20,7 +20,7 @@ Live pricing (no API key required): [`GET https://renderzy.com/api/pricing`](htt
 1. Create an API key at [renderzy.com/account/#api-keys](https://renderzy.com/account/#api-keys).
 2. Export your key:
    ```bash
-   export RENDERZY_API_KEY="rz_live_..."
+   export RENDERZY_API_KEY="rzy_live_..."
    ```
 3. Run the Python or Node.js example:
    ```bash
