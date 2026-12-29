@@ -1,0 +1,195 @@
+openapi: 3.1.0
+info:
+  title: Renderzy AI Video & Image Generation API
+  version: 1.0.0
+  description: >-
+    Pay-per-clip AI video (MiniMax H3, HappyWan 48kHz native audio, Wan 3.0 US/EU)
+    and image (Qwen Image 2.1/3.0, Seedream 5.5, MiniMax H3 Image) API.
+    One-time non-expiring credits from $3.99 (7 clips), 100 percent auto-refund on
+    failed renders, and 7-day full refund on unused packs.
+    Create API keys at https://renderzy.com/account/#api-keys.
+servers:
+  - url: https://renderzy.com
+    description: Production Renderzy API
+security:
+  - bearerAuth: []
+paths:
+  /api/pricing:
+    get:
+      operationId: getPricing
+      summary: Get live USD credit packs and supported model specifications
+      description: Public read-only endpoint requiring no API key.
+      security: []
+      responses:
+        "200":
+          description: Live credit pack and model catalog JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  currency:
+                    type: string
+                    example: USD
+                  packs:
+                    type: array
+                    items:
+                      type: object
+                  models:
+                    type: array
+                    items:
+                      type: object
+  /api/v1/me:
+    get:
+      operationId: getAccountBalance
+      summary: Check remaining paid and free bonus credits
+      responses:
+        "200":
+          description: Account credit balance and enabled model slugs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  credits:
+                    type: integer
+                  bonusCredits:
+                    type: integer
+                  paidCredits:
+                    type: integer
+                  hasClaimedTrial:
+                    type: boolean
+  /api/v1/generate:
+    post:
+      operationId: generateMedia
+      summary: Generate an AI image (sync 200) or enqueue an AI video clip (async 202)
+      description: >-
+        Videos return HTTP 202 immediately with job.id; poll getJobStatus every
+        10-15 seconds until status is succeeded or failed (failed jobs auto-refund).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateRequest"
+      responses:
+        "200":
+          description: Synchronous image generation succeeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateResponse"
+        "202":
+          description: Asynchronous video generation job queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateResponse"
+        "402":
+          description: Insufficient credits (top up from $3.99 at https://renderzy.com/pricing/#trial)
+  /api/v1/jobs/{jobId}:
+    get:
+      operationId: getJobStatus
+      summary: Poll async video job status and retrieve downloadUrl
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          description: Job ID returned by generateMedia (for example job_...)
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Current job status, auto-refund flag, and 12-hour download URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  job:
+                    $ref: "#/components/schemas/JobRecord"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: rzy_live_API_KEY
+  schemas:
+    GenerateRequest:
+      type: object
+      required:
+        - modelSlug
+        - prompt
+      properties:
+        modelSlug:
+          type: string
+          enum:
+            - minimax-h3
+            - happywan
+            - wan-3-0
+            - qwen-image-2-1
+            - seedream-5-5
+            - minimax-h3-image
+          description: Target model slug
+        prompt:
+          type: string
+          minLength: 3
+          maxLength: 2000
+          description: Visual and motion description (include sound cues for happywan or wan-3-0)
+        params:
+          type: object
+          properties:
+            resolution:
+              type: string
+              description: "minimax-h3: 768P-lite (5cr) | 768P (9cr) | 2K (15cr); happywan/wan-3-0: 480P (6cr) | 720P (11cr) | 1080P (22cr)"
+            duration:
+              type: integer
+              description: "Clip duration in seconds (minimax-h3: 5|8; wan-3-0: 5|10; happywan: 5|10|15)"
+            ratio:
+              type: string
+              description: "Aspect ratio such as 16:9, 9:16, or 1:1"
+            audio:
+              type: boolean
+              description: "Enable synchronized native audio on happywan and wan-3-0 (default true)"
+            size:
+              type: string
+              description: "Image resolution preset for qwen-image-2-1 or seedream-5-5"
+            firstFrameUrl:
+              type: string
+              format: uri
+              description: "Optional signed first-frame URL from POST /api/v1/uploads/frame for Image-to-Video"
+    GenerateResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        creditsRemaining:
+          type: integer
+        job:
+          $ref: "#/components/schemas/JobRecord"
+    JobRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum:
+            - queued
+            - running
+            - succeeded
+            - failed
+        costCredits:
+          type: integer
+        refunded:
+          type: boolean
+          description: "True when an upstream failure was automatically refunded 100 percent"
+        downloadUrl:
+          type: string
+          nullable: true
+          description: "Temporary 12-hour media URL (append ?download=1 for file download)"
+        errorMessage:
+          type: string
+          nullable: true
