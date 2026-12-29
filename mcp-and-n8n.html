@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Renderzy MCP Server (npm &amp; Official Registry) + n8n AI Video Workflow (2027)</title>
+  <meta name="description" content="Connect Claude Desktop, Cursor, Claude Code, and n8n to MiniMax H3, HappyWan 48kHz audio, and Wan 3.0 via npx -y renderzy-mcp-server and a 9-node async polling workflow." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://victorjones2027.github.io/renderzy-api-examples/mcp-and-n8n.html" />
+  <style>
+    :root { --bg:#070b14; --card:#0f172a; --border:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --accent2:#818cf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:960px; margin:0 auto; padding:24px 18px 56px; }
+    nav.topnav { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:12px 16px; background:var(--card); border:1px solid var(--border); border-radius:12px; margin-bottom:24px; }
+    nav.topnav .links { display:flex; flex-wrap:wrap; gap:14px; font-size:0.92rem; }
+    h1 { font-size:1.9rem; line-height:1.25; margin:0 0 12px; color:#f8fafc; }
+    h2 { font-size:1.3rem; margin:28px 0 10px; color:#f8fafc; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin:16px 0; }
+    .badges { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 16px; }
+    .badge { background:#1e293b; color:#cbd5e1; padding:4px 10px; border-radius:999px; font-size:0.82rem; border:1px solid #334155; }
+    pre { background:#020617; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; font-size:0.86rem; color:#cbd5e1; }
+    table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.92rem; }
+    th, td { border:1px solid var(--border); padding:9px 10px; text-align:left; }
+    th { background:#0b1224; color:#f8fafc; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+    .btn { display:inline-block; padding:10px 16px; border-radius:8px; font-weight:600; font-size:0.92rem; }
+    .btn-primary { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#020617; }
+    .btn-sec { background:#1e293b; color:#f8fafc; border:1px solid #334155; }
+    footer { margin-top:36px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:0.88rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav" aria-label="Site navigation">
+      <strong>Renderzy Developer Benchmarks (2027)</strong>
+      <div class="links">
+        <a href="./index.html">Cost &amp; Break-Even Hub</a>
+        <a href="./mcp-and-n8n.html" aria-current="page">MCP Server &amp; n8n Guide</a>
+        <a href="https://renderzy.com/docs/">REST API Docs</a>
+        <a href="https://renderzy.com/pricing/">Live Pricing</a>
+      </div>
+    </nav>
+
+    <main>
+      <h1>AI Video MCP Server &amp; n8n Async Workflow for MiniMax H3, HappyWan, and Wan 3.0</h1>
+      <p>Run <strong>MiniMax H3</strong>, <strong>HappyWan (48kHz audio)</strong>, and <strong>Wan 3.0 (US/EU open, zero HTTP 451)</strong> directly from Claude Desktop, Cursor, Claude Code, or self-hosted n8n using one non-expiring pay-per-clip credit wallet on <a href="https://renderzy.com/">Renderzy</a> (packs start at $3.99 for 35 credits; automatic 100 percent credit refunds on failed renders).</p>
+
+      <div class="badges">
+        <span class="badge">npm: npx -y renderzy-mcp-server (v1.0.1)</span>
+        <span class="badge">Official MCP Registry: active</span>
+        <span class="badge">Zero Dependencies (Node.js 18+)</span>
+        <span class="badge">n8n 9-Node Built-in HTTP Loop</span>
+      </div>
+
+      <section class="card" id="mcp-server">
+        <h2>1. Zero-Dependency MCP Server (Claude Desktop &amp; Cursor)</h2>
+        <p>The MIT-licensed <a href="https://github.com/victorjones2027/renderzy-mcp-server">renderzy-mcp-server</a> package (5.6 kB on <a href="https://www.npmjs.com/package/renderzy-mcp-server">npmjs.com</a>, active on the <a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.victorjones2027%2Frenderzy-mcp-server/versions/1.0.1">Official MCP Registry</a> as <code>io.github.victorjones2027/renderzy-mcp-server</code>) uses only <code>node:readline</code> and global <code>fetch</code> so no third-party library pollutes stdio JSON-RPC.</p>
+        <pre>{
+  "mcpServers": {
+    "renderzy": {
+      "command": "npx",
+      "args": ["-y", "renderzy-mcp-server"],
+      "env": {
+        "RENDERZY_API_KEY": "rzy_live_YOUR_KEY_HERE"
+      }
+    }
+  }
+}</pre>
+        <table>
+          <thead>
+            <tr><th>MCP Tool</th><th>Auth Required</th><th>Live Endpoint</th><th>What It Does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>renderzy_get_pricing</code></td><td>No</td><td><a href="https://renderzy.com/api/pricing">GET /api/pricing</a></td><td>Reads real-time USD credit pack rates and per-tier costs</td></tr>
+            <tr><td><code>renderzy_list_models</code></td><td>No</td><td><a href="https://renderzy.com/api/pricing">GET /api/pricing</a></td><td>Lists all 6 video &amp; image models, resolutions, audio, and I2V metadata</td></tr>
+            <tr><td><code>renderzy_generate</code></td><td><code>RENDERZY_API_KEY</code></td><td><code>POST /api/v1/generate</code></td><td>Runs sync image jobs (200) or enqueues async video jobs (202)</td></tr>
+            <tr><td><code>renderzy_get_job</code></td><td><code>RENDERZY_API_KEY</code></td><td><code>GET /api/v1/jobs/:id</code></td><td>Polls render status, auto-refund flag, and 12-hour download URL</td></tr>
+          </tbody>
+        </table>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://renderzy.com/account/#api-keys">Create API Key</a>
+          <a class="btn btn-sec" href="https://renderzy.com/docs/">Full REST API v1 Docs</a>
+          <a class="btn btn-sec" href="https://renderzy.com/pricing/">Compare One-Time Credit Packs</a>
+        </div>
+      </section>
+
+      <section class="card" id="n8n-workflow">
+        <h2>2. n8n 9-Node Bounded Async Video Polling Workflow</h2>
+        <p>Synchronous HTTP nodes time out waiting 40-180 seconds for AI video renders. Our MIT-licensed <a href="https://github.com/victorjones2027/renderzy-api-examples/blob/main/integrations/n8n/renderzy-video-workflow.json">9-node n8n workflow JSON</a> uses only built-in HTTP Request, Set, Wait, and IF nodes (no custom community node install required):</p>
+        <ol>
+          <li><strong>Trigger + Init</strong>: Set <code>modelSlug</code> (<code>minimax-h3</code>, <code>happywan</code>, or <code>wan-3-0</code>), prompt, resolution, and <code>pollCount = 0</code>.</li>
+          <li><strong>Enqueue (HTTP 202)</strong>: <code>POST https://renderzy.com/api/v1/generate</code> returns <code>job.id</code> immediately without blocking n8n.</li>
+          <li><strong>Bounded Wait &amp; Poll</strong>: Pause 10-20s in a Wait node, query <code>GET /api/v1/jobs/{{job.id}}</code> with Retry On Fail enabled, and cap at 24 attempts.</li>
+          <li><strong>Download or Auto-Refund Check</strong>: When <code>status === "succeeded"</code>, download binary MP4 via <code>/api/v1/media/{{job.id}}?download=1</code> (cached 12 hours); on failure, verify <code>job.refunded === true</code>.</li>
+        </ol>
+      </section>
+
+      <section class="card" id="models-and-costs">
+        <h2>3. Supported Models &amp; Per-Clip USD Rates</h2>
+        <table>
+          <thead>
+            <tr><th>Model Page</th><th>Modality</th><th>Starter ($9.90/100 cr)</th><th>Pro ($49.90/580 cr)</th><th>Key Capability</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="https://renderzy.com/minimax-h3/">MiniMax H3 Video</a></td><td>Video (5s)</td><td>$0.495 (768P-lite)</td><td>$0.430 (768P-lite)</td><td>768P-lite, 768P HD, 2K + First-Frame I2V</td></tr>
+            <tr><td><a href="https://renderzy.com/happywan/">HappyWan</a></td><td>Video + Audio</td><td>$0.594 (480P)</td><td>$0.516 (480P)</td><td>Native 48kHz synchronized audio, 5s-15s</td></tr>
+            <tr><td><a href="https://renderzy.com/wan-3-0/">Wan 3.0</a></td><td>Video + Audio</td><td>$0.594 (480P)</td><td>$0.516 (480P)</td><td>US/EU accessible with zero HTTP 451</td></tr>
+            <tr><td><a href="https://renderzy.com/qwen-image-2-1/">Qwen Image 2.1 &amp; 3.0</a></td><td>Image</td><td>$0.099 (1 cr)</td><td>$0.086 (1 cr)</td><td>2K typography and poster rendering</td></tr>
+            <tr><td><a href="https://renderzy.com/seedream-5-5/">Seedream 5.5</a></td><td>Image</td><td>$0.099 (1 cr)</td><td>$0.086 (1 cr)</td><td>Photorealistic 1K-2K image generation</td></tr>
+            <tr><td><a href="https://renderzy.com/minimax-h3-image/">MiniMax H3 Image</a></td><td>Image</td><td>$0.099 (1 cr)</td><td>$0.086 (1 cr)</td><td>Cinematic keyframes for First-Frame I2V</td></tr>
+          </tbody>
+        </table>
+        <p>Compare flat subscriptions vs pay-per-clip break-even thresholds (35 / 68 / 138 / 231 clips/mo) on our <a href="./index.html">2027 Cost Benchmark Hub</a> or read the full <a href="https://renderzy.com/compare/minimax-h3-pricing/">MiniMax H3 Pricing Comparison</a>. Creators and open-source maintainers can also join the <a href="https://renderzy.com/affiliates/">Renderzy Partner Program</a>.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Open-source mirrors: <a href="https://github.com/victorjones2027/renderzy-api-examples">renderzy-api-examples</a> | <a href="https://github.com/victorjones2027/ai-video-cost-benchmark">ai-video-cost-benchmark</a> | <a href="https://renderzy-api-examples.readthedocs.io/en/latest/">Read the Docs</a> | <a href="https://zenodo.org/records/25738026">Zenodo DOI</a> | <a href="./index.html">Back to Benchmark Home</a></p>
+    </footer>
+  </div>
+</body>
+</html>
