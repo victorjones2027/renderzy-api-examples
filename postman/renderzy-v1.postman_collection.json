@@ -1,0 +1,79 @@
+{
+  "info": {
+    "name": "Renderzy AI Video & Image REST API v1",
+    "description": "Pay-per-clip AI video and image generation API (MiniMax H3, HappyWan, Wan 3.0 with native audio, Qwen Image 3.0, Seedream 5.5). Docs: https://renderzy.com/docs/ | Pricing: https://renderzy.com/pricing/",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://renderzy.com" },
+    { "key": "apiKey", "value": "" },
+    { "key": "jobId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Get Live Pricing (No Auth)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/pricing",
+        "description": "Fetch live credit packs, model slugs, and base credit costs without an API key."
+      }
+    },
+    {
+      "name": "Generate Video - MiniMax H3 (5s 768P-lite)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"modelSlug\": \"minimax-h3\",\n  \"prompt\": \"Rainy Tokyo alley neon reflections, cinematic dolly shot\",\n  \"resolution\": \"768P-lite\",\n  \"duration\": 5,\n  \"ratio\": \"16:9\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/generate"
+      }
+    },
+    {
+      "name": "Generate Video - Wan 3.0 with Native Audio",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"modelSlug\": \"wan-3-0\",\n  \"prompt\": \"Ocean waves crashing on basalt cliffs at golden hour with ambient sea audio\",\n  \"duration\": 5,\n  \"ratio\": \"16:9\",\n  \"audio\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/generate"
+      }
+    },
+    {
+      "name": "Generate Image - Seedream 5.5",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"modelSlug\": \"seedream-5-5\",\n  \"prompt\": \"Minimalist studio product shot of a matte ceramic espresso cup on warm limestone\",\n  \"size\": \"1024x1024\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/generate"
+      }
+    },
+    {
+      "name": "Poll Job Status",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/jobs/{{jobId}}"
+      }
+    }
+  ]
+}

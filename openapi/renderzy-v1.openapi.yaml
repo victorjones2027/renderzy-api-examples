@@ -1,0 +1,106 @@
+openapi: 3.1.0
+info:
+  title: Renderzy REST API
+  version: 1.0.0
+  description: >
+    Pay-per-clip AI video and image generation REST API with non-expiring credits
+    and no monthly subscription. Supports MiniMax H3, HappyWan (native 48 kHz audio),
+    Wan 3.0 (US/EU accessible), Qwen Image 2.1 & 3.0, Seedream 5.5, and MiniMax H3 Image.
+  termsOfService: https://renderzy.com/terms/
+  contact:
+    name: Renderzy Support
+    url: https://renderzy.com/docs/
+    email: support@renderzy.com
+servers:
+  - url: https://renderzy.com
+    description: Production API
+paths:
+  /api/pricing:
+    get:
+      summary: Fetch live credit packs and per-model pricing
+      operationId: getPricing
+      description: Public unauthenticated JSON endpoint returning active credit packs and all supported model slugs, modalities, base credits, and default parameters.
+      responses:
+        "200":
+          description: Live pricing catalog
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  currency:
+                    type: string
+                    example: USD
+                  docsUrl:
+                    type: string
+                    example: https://renderzy.com/docs/
+                  pricingUrl:
+                    type: string
+                    example: https://renderzy.com/pricing/
+                  packs:
+                    type: array
+                    items:
+                      type: object
+                  models:
+                    type: array
+                    items:
+                      type: object
+  /api/v1/generate:
+    post:
+      summary: Submit an async video or image generation job
+      operationId: createGenerationJob
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - modelSlug
+                - prompt
+              properties:
+                modelSlug:
+                  type: string
+                  enum:
+                    - minimax-h3
+                    - happywan
+                    - wan-3-0
+                    - qwen-image-2-1
+                    - seedream-5-5
+                    - minimax-h3-image
+                prompt:
+                  type: string
+                resolution:
+                  type: string
+                duration:
+                  type: integer
+                ratio:
+                  type: string
+      responses:
+        "200":
+          description: Job accepted and queued
+        "401":
+          description: Missing or invalid API key
+  /api/v1/jobs/{jobId}:
+    get:
+      summary: Poll async generation job status and media output
+      operationId: getJobStatus
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Current job status and result metadata
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Personal API key created at https://renderzy.com/account/#api-keys
