@@ -1,0 +1,24 @@
+{
+  "title": "Minimalist Espresso Dripper 15s Vertical Short",
+  "outputFile": "final-short.mp4",
+  "defaults": {
+    "modelSlug": "minimax-h3",
+    "resolution": "768P-lite",
+    "duration": 5,
+    "ratio": "9:16"
+  },
+  "shots": [
+    {
+      "id": "shot-01-hook",
+      "prompt": "Macro slow-motion shot of hot water blooming over freshly ground dark espresso beans inside a matte ceramic pour-over dripper, warm sunrise rim light, shallow depth of field, commercial product cinematography"
+    },
+    {
+      "id": "shot-02-pour",
+      "prompt": "Smooth vertical camera tilt following rich amber coffee streaming into a clear double-walled glass server on a walnut countertop, soft rising steam curls, crisp natural morning window light"
+    },
+    {
+      "id": "shot-03-hero",
+      "prompt": "Clean slow orbital hero shot around a finished glass of iced pour-over coffee beside the ceramic dripper on minimalist stone, gentle sunlit shadows, crisp 9:16 vertical ad framing"
+    }
+  ]
+}
