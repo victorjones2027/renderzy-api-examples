@@ -7,4 +7,6 @@ theme:
 nav:
   - Quickstart: index.md
   - Pricing & Models: models.md
+  - MCP Server (Claude & Cursor): mcp-server.md
+  - n8n Async Video Workflow: n8n-workflow.md
   - Integrations (TS / n8n / MCP): integrations.md
