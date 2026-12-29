@@ -1,8 +1,29 @@
-# Renderzy API Examples (Vercel AI SDK, Python Agents, Batch CLI, n8n, Node.js, curl)
+# Renderzy API Examples & Zero-Dependency SDKs (TypeScript, Python, Next.js, Cloudflare Workers, n8n, Make.com, Dify, MCP)
 
-Zero-dependency quickstart examples and plug-and-play framework adapters for the [Renderzy REST API v1](https://renderzy.com/docs/) -- pay-per-clip AI video and image generation with **no monthly subscription** (one-time non-expiring packs from **[$3.99 Trial = 7 MiniMax H3 clips](https://renderzy.com/pricing/#trial)**, **7-day full refund on unused packs**, and **100% automatic refund on failed renders**).
+Drop-in single-file zero-dependency SDKs, framework adapters, and no-code blueprints for the [Renderzy REST API v1](https://renderzy.com/docs/) -- pay-per-clip AI video and image generation with **no monthly subscription** (one-time non-expiring packs from **[$3.99 Trial = 7 MiniMax H3 clips](https://renderzy.com/pricing/#trial)**, **7-day full refund on unused packs**, and **100% automatic refund on failed renders**).
 
-## Plug-and-Play Framework Adapters (`adapters/`)
+## Drop-In Single-File Zero-Dependency SDKs (`sdk/`)
+
+Copy one file straight into your codebase -- zero `npm install` or `pip install` dependencies required:
+
+| File | Runtime | Highlights |
+| :--- | :--- | :--- |
+| [`sdk/renderzy.ts`](sdk/renderzy.ts) | **TypeScript (Node 18+ / Edge / Bun / Deno)** | Strict types for all 6 models, exponential backoff polling (`generateAndWait`), `refunded` detection, `402` links |
+| [`sdk/renderzy.py`](sdk/renderzy.py) | **Python 3.9+ (stdlib `urllib` only)** | Typed `RenderzyClient` + dataclasses, exponential backoff polling, `refunded` auto-refund flag, binary MP4 download |
+
+```ts
+import { RenderzyClient } from "./sdk/renderzy.ts";
+
+const rz = new RenderzyClient(); // reads process.env.RENDERZY_API_KEY
+const job = await rz.generateAndWait({
+  modelSlug: "minimax-h3",
+  prompt: "Slow macro orbit around a glass espresso carafe in morning sunrise light",
+  params: { resolution: "768P-lite", duration: 5, ratio: "16:9" },
+});
+const mp4 = await rz.downloadMedia(job);
+```
+
+## Plug-and-Play Framework Adapters, Proxies & Blueprints (`adapters/` & `examples/`)
 
 Copy-paste one zero-dependency file straight into your existing agent or batch stack:
 
