@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Renderzy 2027: Pay-Per-Clip AI Video API &amp; Break-Even Benchmark</title>
+  <meta name="description" content="Independent 2027 reference hub comparing pay-per-clip AI video and image API rates across MiniMax H3, HappyWan (48kHz audio), Wan 3.0 (US/EU open), Qwen Image, and Seedream 5.5." />
+  <style>
+    :root {
+      --bg: #070612;
+      --surface: #121026;
+      --surface-2: #1a1735;
+      --border: rgba(167, 139, 250, 0.28);
+      --fg: #f5f4ff;
+      --muted: #b4b8d6;
+      --violet: #7c3aed;
+      --violet-l: #c4b5fd;
+      --cyan: #22d3ee;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+    .bar {
+      height: 4px;
+      background: linear-gradient(90deg, var(--violet), var(--cyan));
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    header {
+      margin-bottom: 32px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1.18;
+      margin: 0 0 14px;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 72ch;
+      margin: 0 0 22px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn-primary { background: var(--violet); color: #ffffff; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-top: 22px;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 0 0 8px;
+    }
+    .sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+    .scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.16);
+      white-space: nowrap;
+    }
+    th {
+      color: var(--cyan);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--surface-2);
+    }
+    td strong { color: #ffffff; }
+    .num { font-variant-numeric: tabular-nums; }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      margin-left: 4px;
+    }
+    .tag-v {
+      color: var(--violet-l);
+      background: rgba(124, 58, 237, 0.18);
+      border-color: rgba(167, 139, 250, 0.4);
+    }
+    a { color: var(--violet-l); text-decoration: none; }
+    a:hover { color: var(--cyan); text-decoration: underline; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .tile {
+      background: var(--surface-2);
+      border: 1px solid rgba(167, 139, 250, 0.22);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .tile strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+    .tile p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .stat .val {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat .lbl {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 24px 14px 48px; }
+      .card { padding: 16px; }
+      .btn { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar"></div>
+  <main class="wrap">
+    <header>
+      <span class="eyebrow">2027 Open Benchmark &amp; API Reference</span>
+      <h1>Renderzy: Pay-Per-Clip AI Video &amp; Image Rates (No Subscription)</h1>
+      <p class="lead">
+        In 2027, running AI video on one-time non-expiring credits beats flat $15-$99/month subscriptions for creators and developers generating fewer than 35 to 231 five-second clips per month. This static reference mirrors live USD pricing from <a href="https://renderzy.com/api/pricing">GET renderzy.com/api/pricing</a> across web studio, REST API v1, and stdio MCP.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://renderzy.com/">Open Renderzy Studio</a>
+        <a class="btn btn-secondary" href="https://renderzy.com/pricing/">View Credit Packs</a>
+        <a class="btn btn-secondary" href="https://renderzy.com/docs/">REST API v1 Docs</a>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="Key numbers">
+      <div class="stat">
+        <div class="val">$3.99</div>
+        <div class="lbl">One-time trial pack (35 cr = 7 H3-lite clips)</div>
+      </div>
+      <div class="stat">
+        <div class="val">$0.430</div>
+        <div class="lbl">MiniMax H3 768P-lite per 5s (Pro rate)</div>
+      </div>
+      <div class="stat">
+        <div class="val">100%</div>
+        <div class="lbl">Auto-refund on failed upstream renders</div>
+      </div>
+      <div class="stat">
+        <div class="val">7 Days</div>
+        <div class="lbl">Full refund (0% fee) on unused packs</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>1. 2027 Model Rate Card (Web + REST API + MCP)</h2>
+      <p class="sub">Starter pack: $9.90 / 100 cr ($0.099/cr). Pro Studio pack: $49.90 / 580 cr ($0.086/cr). Credits never expire; 2 free signup credits apply to image models.</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Model Workspace</th>
+              <th>Slug</th>
+              <th>Tier</th>
+              <th>Credits</th>
+              <th>Pro USD</th>
+              <th>Starter USD</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://renderzy.com/minimax-h3/">MiniMax H3 Video</a></td>
+              <td><code>minimax-h3</code></td>
+              <td>768P-lite / 5s</td>
+              <td class="num">5 cr</td>
+              <td class="num"><strong>$0.430</strong></td>
+              <td class="num">$0.495</td>
+            </tr>
+            <tr>
+              <td><a href="https://renderzy.com/minimax-h3/">MiniMax H3 Video</a></td>
+              <td><code>minimax-h3</code></td>
+              <td>768P HD / 5s</td>
+              <td class="num">9 cr</td>
+              <td class="num"><strong>$0.774</strong></td>
+              <td class="num">$0.891</td>
+            </tr>
+            <tr>
+              <td><a href="https://renderzy.com/happywan/">HappyWan Video</a> <span class="tag">48kHz Audio</span></td>
+              <td><code>happywan</code></td>
+              <td>480P / 5s (5-15s)</td>
+              <td class="num">6 cr</td>
+              <td class="num"><strong>$0.516</strong></td>
+              <td class="num">$0.594</td>
+            </tr>
+            <tr>
+              <td><a href="https://renderzy.com/wan-3-0/">Wan 3.0 Video</a> <span class="tag">Audio</span> <span class="tag tag-v">US/EU No 451</span></td>
+              <td><code>wan-3-0</code></td>
+              <td>480P / 720P / 5s</td>
+              <td class="num">6 / 11 cr</td>
+              <td class="num"><strong>$0.516 / $0.946</strong></td>
+              <td class="num">$0.594 / $1.089</td>
+            </tr>
+            <tr>
+              <td><a href="https://renderzy.com/qwen-image-2-1/">Qwen Image 2.1 &amp; 3.0</a></td>
+              <td><code>qwen-image-2-1</code></td>
+              <td>2.1 Pro / 3.0 Std</td>
+              <td class="num">1 cr</td>
+              <td class="num"><strong>$0.086</strong></td>
+              <td class="num">$0.099</td>
+            </tr>
+            <tr>
+              <td><a href="https://renderzy.com/seedream-5-5/">Seedream 5.5</a> <span class="tag">RGBA PNG</span></td>
+              <td><code>seedream-5-5</code></td>
+              <td>1K-2K / transparent</td>
+              <td class="num">1 cr</td>
+              <td class="num"><strong>$0.086</strong></td>
+              <td class="num">$0.099</td>
+            </tr>
+            <tr>
+              <td><a href="https://renderzy.com/minimax-h3-image/">MiniMax H3 Image</a></td>
+              <td><code>minimax-h3-image</code></td>
+              <td>1K-2K keyframe</td>
+              <td class="num">1 cr</td>
+              <td class="num"><strong>$0.086</strong></td>
+              <td class="num">$0.099</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Monthly Subscription Break-Even Table (5s Clips / Month)</h2>
+      <p class="sub">Number of 5-second clips required every single month before a flat subscription beats non-expiring pay-per-clip credits (Pro / Starter).</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Model &amp; Tier</th>
+              <th>Pro / Starter $/5s</th>
+              <th>vs $15/mo</th>
+              <th>vs $29/mo</th>
+              <th>vs $59/mo</th>
+              <th>vs $99/mo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>MiniMax H3 768P-lite</strong></td>
+              <td class="num">$0.430 / $0.495</td>
+              <td class="num"><strong>35 / 31</strong></td>
+              <td class="num"><strong>68 / 59</strong></td>
+              <td class="num"><strong>138 / 120</strong></td>
+              <td class="num"><strong>231 / 200</strong></td>
+            </tr>
+            <tr>
+              <td>MiniMax H3 768P HD</td>
+              <td class="num">$0.774 / $0.891</td>
+              <td class="num">20 / 17</td>
+              <td class="num">38 / 33</td>
+              <td class="num">77 / 67</td>
+              <td class="num">128 / 112</td>
+            </tr>
+            <tr>
+              <td>HappyWan / Wan 3.0 480P</td>
+              <td class="num">$0.516 / $0.594</td>
+              <td class="num">30 / 26</td>
+              <td class="num">57 / 49</td>
+              <td class="num">115 / 100</td>
+              <td class="num">192 / 167</td>
+            </tr>
+            <tr>
+              <td>HappyWan / Wan 3.0 720P</td>
+              <td class="num">$0.946 / $1.089</td>
+              <td class="num">16 / 14</td>
+              <td class="num">31 / 27</td>
+              <td class="num">63 / 55</td>
+              <td class="num">105 / 91</td>
+            </tr>
+            <tr>
+              <td>MiniMax H3 2K Cinema</td>
+              <td class="num">$1.290 / $1.485</td>
+              <td class="num">12 / 11</td>
+              <td class="num">23 / 20</td>
+              <td class="num">46 / 40</td>
+              <td class="num">77 / 67</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Open-Source Code, Docs &amp; Verified Dataset Mirrors</h2>
+      <p class="sub">Zero-dependency repositories and permanent academic dataset records accompanying this 2027 cost study.</p>
+      <div class="grid">
+        <div class="tile">
+          <strong><a href="https://github.com/victorjones2027/ai-video-cost-benchmark">ai-video-cost-benchmark</a></strong>
+          <p>Node.js CLI comparator (v1.1.0) with live <code>--break-even</code> mode and raw Dec 2026 CSV dataset.</p>
+        </div>
+        <div class="tile">
+          <strong><a href="https://github.com/victorjones2027/renderzy-api-examples">renderzy-api-examples</a></strong>
+          <p>Python, Node.js, TypeScript, curl, OpenAPI 3.1, Postman, and importable n8n workflow JSON (v1.2.0).</p>
+        </div>
+        <div class="tile">
+          <strong><a href="https://github.com/victorjones2027/renderzy-mcp-server">renderzy-mcp-server</a></strong>
+          <p>Zero-dependency stdio MCP server (v1.0.1) for Claude Desktop, Claude Code, and Cursor.</p>
+        </div>
+        <div class="tile">
+          <strong><a href="https://zenodo.org/records/25738026">Zenodo Permanent DOI</a></strong>
+          <p>MIT-licensed benchmark archive: <code>10.5281/zenodo.25738026</code>.</p>
+        </div>
+        <div class="tile">
+          <strong><a href="https://renderzy-api-examples.readthedocs.io/en/latest/">Read the Docs Mirror</a></strong>
+          <p>Multi-page developer integration guide covering Python, TypeScript, n8n, and MCP.</p>
+        </div>
+        <div class="tile">
+          <strong><a href="https://renderzy.com/compare/minimax-h3-pricing/">MiniMax H3 Cost Guide</a></strong>
+          <p>Side-by-side pricing comparison vs subscriptions and single-model wrappers.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Data mirrors <a href="https://renderzy.com/pricing/">renderzy.com/pricing</a> &amp; <a href="https://renderzy.com/docs/">renderzy.com/docs</a> (updated Jan 2027).</span>
+      <span><a href="https://renderzy.com/affiliates/">25% Lifetime Affiliate Program</a></span>
+    </footer>
+  
+  <section id="visual-benchmarks" style="margin:2.5rem 0;">
+    <h2>Visual Benchmark Charts (2027)</h2>
+    <p style="color:#94a3b8;font-size:0.95rem;margin-bottom:1rem;">High-resolution benchmark graphics rendered from live Renderzy pricing data. All PNGs are MIT-licensed for citation.</p>
+    <div style="display:grid;gap:1.5rem;">
+      <figure style="margin:0;background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;">
+        <img src="./charts/chart-breakeven-2027.png" alt="2027 AI video API break-even clip counts vs monthly plans" style="width:100%;height:auto;border-radius:8px;display:block;" loading="lazy" />
+        <figcaption style="color:#cbd5e1;font-size:0.875rem;margin-top:8px;">Break-even 5-second clips per month: MiniMax H3 768P-lite vs $15, $29, $59, and $99/mo subscriptions.</figcaption>
+      </figure>
+      <figure style="margin:0;background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;">
+        <img src="./charts/chart-per-second-cost-2027.png" alt="2027 AI video per-second cost comparison across MiniMax H3, HappyWan, and Wan 3.0" style="width:100%;height:auto;border-radius:8px;display:block;" loading="lazy" />
+        <figcaption style="color:#cbd5e1;font-size:0.875rem;margin-top:8px;">Per-second and per-5s-clip USD cost across MiniMax H3, HappyWan, and Wan 3.0 tiers.</figcaption>
+      </figure>
+      <figure style="margin:0;background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;">
+        <img src="./charts/chart-i2v-api-flow.png" alt="Renderzy Image-to-Video REST API workflow diagram" style="width:100%;height:auto;border-radius:8px;display:block;" loading="lazy" />
+        <figcaption style="color:#cbd5e1;font-size:0.875rem;margin-top:8px;">End-to-end async REST API flow with prompt moderation, credit debit, and auto-refund on failure.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
