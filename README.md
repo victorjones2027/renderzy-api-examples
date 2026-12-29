@@ -1,6 +1,18 @@
-# Renderzy API Examples (Python, Node.js, curl)
+# Renderzy API Examples (Vercel AI SDK, Python Agents, Batch CLI, n8n, Node.js, curl)
 
-Zero-dependency quickstart examples for the [Renderzy REST API v1](https://renderzy.com/docs/) — pay-per-clip AI video and image generation with no monthly subscription.
+Zero-dependency quickstart examples and plug-and-play framework adapters for the [Renderzy REST API v1](https://renderzy.com/docs/) -- pay-per-clip AI video and image generation with **no monthly subscription** (one-time non-expiring packs from **[$3.99 Trial = 7 MiniMax H3 clips](https://renderzy.com/pricing/#trial)**, **7-day full refund on unused packs**, and **100% automatic refund on failed renders**).
+
+## Plug-and-Play Framework Adapters (`adapters/`)
+
+Copy-paste one zero-dependency file straight into your existing agent or batch stack:
+
+| File | Target Stack | Highlights |
+| :--- | :--- | :--- |
+| [`adapters/vercel-ai-sdk-tool.ts`](adapters/vercel-ai-sdk-tool.ts) | **Vercel AI SDK / Next.js** | Async `202` + polling loop, `refunded` check, HTTP `402` & missing-key onboarding links |
+| [`adapters/python-agent-tool.py`](adapters/python-agent-tool.py) | **OpenAI Agents SDK / CrewAI / LangChain** | Pure Python stdlib tool + `OPENAI_TOOL_SCHEMA` + optional MP4 download |
+| [`adapters/cli-batch-render.mjs`](adapters/cli-batch-render.mjs) | **Agencies & Batch Creators (JSONL CLI)** | Bounded concurrency (`--concurrency 2`), per-job USD & `refunded: true` ledger summary |
+| [`integrations/n8n/renderzy-video-workflow.json`](integrations/n8n/renderzy-video-workflow.json) | **n8n (Cloud / Self-Hosted)** | Built-in HTTP + Wait bounded async polling (no custom node required) |
+| [`renderzy-mcp-server`](https://www.npmjs.com/package/renderzy-mcp-server) | **Claude Desktop / Cursor / Windsurf / Claude Code** | `npx -y renderzy-mcp-server` (`v1.0.2` on npm & Official MCP Registry) |
 
 ![Automated First-Frame Image-to-Video (I2V) Async API Flow](docs/assets/chart-i2v-api-flow.png)
 
