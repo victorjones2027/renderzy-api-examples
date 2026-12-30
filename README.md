@@ -92,3 +92,10 @@ python -m unittest discover -s tests -v
 - Live Pricing JSON: https://renderzy.com/api/pricing
 - Per-Second Cost Benchmark CLI: https://github.com/victorjones2027/ai-video-cost-benchmark
 - License: MIT
+
+## Python AI Agent Framework Adapters (Zero Required Dependencies)
+
+Drop-in stdlib adapters that auto-wrap when the target SDK is installed:
+- **LangChain / LangGraph**: [`adapters/langchain_tool.py`](./adapters/langchain_tool.py) — `create_langchain_tools()` (`StructuredTool` auto-wrap + standalone `.invoke()` shim)
+- **CrewAI**: [`adapters/crewai_tool.py`](./adapters/crewai_tool.py) — `create_crewai_tools()` (`@tool` auto-wrap + standalone `.run()` shim)
+- **OpenAI Agents SDK / Responses API**: [`adapters/openai_agents_tool.py`](./adapters/openai_agents_tool.py) — `OPENAI_FUNCTION_TOOLS`, `dispatch_openai_tool_call()`, and `create_openai_agents_tools()` (`@function_tool` auto-wrap)
