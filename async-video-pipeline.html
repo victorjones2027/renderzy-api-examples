@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to Build a Non-Blocking Async AI Video Pipeline in n8n, LangChain, ComfyUI &amp; MCP (MiniMax H3 / HappyWan / Wan 3.0)</title>
+  <meta name="description" content="Engineering guide to HTTP 202 async AI video generation, bounded polling, auto-refund guards, and zero-OOM cloud offload across n8n, LangChain, CrewAI, ComfyUI, and MCP." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://victorjones2027.github.io/renderzy-api-examples/async-video-pipeline.html" />
+  <style>
+    :root { --bg:#0b1120; --card:#111827; --border:#1f2937; --fg:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --green:#34d399; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg); line-height:1.65; }
+    .wrap { max-width:960px; margin:0 auto; padding:36px 20px 72px; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; margin-bottom:28px; padding-bottom:14px; border-bottom:1px solid var(--border); font-size:14px; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    h1 { font-size:32px; line-height:1.25; margin:0 0 12px; }
+    h2 { font-size:22px; margin:34px 0 12px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    p, li { color:#cbd5e1; }
+    .hero-img { width:100%; height:auto; border-radius:12px; border:1px solid var(--border); margin:18px 0 24px; display:block; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin:18px 0; }
+    pre { background:#020617; border:1px solid var(--border); border-radius:10px; padding:14px 16px; overflow-x:auto; color:#e2e8f0; font-size:13.5px; }
+    code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:0.92em; color:#7dd3fc; }
+    pre code { color:#e2e8f0; }
+    table { width:100%; border-collapse:collapse; margin:16px 0; font-size:14.5px; }
+    th, td { text-align:left; padding:10px 12px; border:1px solid var(--border); }
+    th { background:#0f172a; color:#f8fafc; }
+    .badge { display:inline-block; background:#063326; color:var(--green); padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; margin-bottom:10px; }
+    footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); font-size:13.5px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a href="./index.html">Cost Benchmark Hub</a>
+      <a href="./mcp-and-n8n.html">MCP &amp; n8n Integration</a>
+      <strong>Async Video Pipeline Guide</strong>
+      <a href="https://renderzy.com/docs/?utm_source=ghpages&amp;utm_campaign=pmf10d">Renderzy REST Docs</a>
+      <a href="https://renderzy.com/pricing/?utm_source=ghpages&amp;utm_campaign=pmf10d">Pay-Per-Clip Pricing</a>
+      <a href="https://huggingface.co/spaces/victorjones2027/ai-video-cost-calculator">HF Cost Calculator</a>
+    </nav>
+
+    <span class="badge">ENGINEERING GUIDE · LIVE VERIFIED DEC 2026</span>
+    <h1>How to Build a Non-Blocking Async AI Video Pipeline in n8n, LangChain, ComfyUI &amp; MCP</h1>
+    <p>A zero-subscription engineering blueprint covering <strong>MiniMax H3 Video</strong>, <strong>HappyWan 48 kHz Native Audio</strong>, and <strong>Wan 3.0 Audio</strong> (US/EU accessible with zero HTTP 451 geo-blocks) using bounded <code>HTTP 202</code> async polling and automatic failed-render refunds.</p>
+
+    <img class="hero-img" src="./charts/12gb-vram-vs-cloud-api-2026.png" alt="12 GB VRAM Local OOM vs Pay-Per-Clip Cloud Video API comparison" width="1440" height="860" />
+
+    <div class="card">
+      <strong>Zero-Key Live Verification:</strong> Inspect live model specs and exact USD credit rates without creating an account at <a href="https://renderzy.com/api/pricing?utm_source=ghpages&amp;utm_campaign=pmf10d">GET https://renderzy.com/api/pricing</a> or test interactively on the <a href="https://huggingface.co/spaces/victorjones2027/ai-video-cost-calculator">Hugging Face Static Cost Calculator</a>.
+    </div>
+
+    <h2>1. Unified Non-Blocking State Machine (202 &rarr; Bounded Poll &rarr; Auto-Refund)</h2>
+    <table>
+      <thead>
+        <tr><th>Stage</th><th>Endpoint</th><th>Contract</th><th>Production Guardrail</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1. Price Discovery</td><td><code>GET /api/pricing</code></td><td><code>200 OK</code> JSON (no key)</td><td>Confirm exact credits before spend</td></tr>
+        <tr><td>2. Async Submit</td><td><code>POST /api/v1/generate</code></td><td><code>202 Accepted</code> (<code>job.id</code>)</td><td>Never blindly retry <code>402</code> or <code>429</code></td></tr>
+        <tr><td>3. Bounded Poll</td><td><code>GET /api/v1/jobs/{id}</code></td><td><code>queued / processing / succeeded / failed</code></td><td>Cap polls (e.g. 24 &times; 5s); preserve <code>job.id</code> if still pending</td></tr>
+        <tr><td>4. Refund Check</td><td><code>job.refunded === true</code></td><td>Auto-refunded on failure</td><td>Log refunded flag to avoid duplicate spend</td></tr>
+        <tr><td>5. Binary Fetch</td><td><code>GET /api/v1/media/{id}</code></td><td>Signed MP4 / PNG stream</td><td>Download within 12-hour temporary retention</td></tr>
+      </tbody>
+    </table>
+
+    <h2>2. n8n Community Node (n8n-nodes-renderzy@1.0.0)</h2>
+    <p>Install the MIT node from <a href="https://www.npmjs.com/package/n8n-nodes-renderzy">npm (n8n-nodes-renderzy)</a> or inspect source at <a href="https://github.com/victorjones2027/n8n-nodes-renderzy">victorjones2027/n8n-nodes-renderzy</a>. For n8n Cloud without community nodes, import the pure HTTP + Wait blueprint in <a href="https://github.com/victorjones2027/renderzy-api-examples/blob/main/integrations/n8n/renderzy-video-workflow.json">renderzy-api-examples</a>.</p>
+    <pre><code>npm install n8n-nodes-renderzy</code></pre>
+
+    <h2>3. Claude Code, Cursor &amp; Windsurf MCP (renderzy-mcp-server@1.0.2)</h2>
+    <p>Zero-dependency Node 18+ MCP stdio server (<a href="https://www.npmjs.com/package/renderzy-mcp-server">npm</a> · <a href="https://glama.ai/mcp/servers/victorjones2027/renderzy-mcp-server">Glama Score A 3.9/5.0</a> · Official MCP Registry <code>io.github.victorjones2027/renderzy-mcp-server</code>). Passes API keys via environment variables rather than CLI flags (CWE-214 safe).</p>
+    <pre><code>{
+  "mcpServers": {
+    "renderzy": {
+      "command": "npx",
+      "args": ["-y", "renderzy-mcp-server@1.0.2"],
+      "env": { "RENDERZY_API_KEY": "${RENDERZY_API_KEY}" }
+    }
+  }
+}</code></pre>
+
+    <h2>4. LangChain, CrewAI &amp; OpenAI Agents SDK (v1.4.0)</h2>
+    <p>Drop-in stdlib Python adapters (12/12 unittest passing) in <a href="https://github.com/victorjones2027/renderzy-api-examples/releases/tag/v1.4.0">renderzy-api-examples v1.4.0</a>:</p>
+    <pre><code>from adapters.langchain_tool import renderzy_generate_media
+
+res = renderzy_generate_media(
+    model_slug="happywan",
+    prompt="Warm vinyl record shop at dusk, camera slowly glides past glowing tubes",
+    resolution="480P",
+    duration=5,
+    audio=True,
+)
+print(res["job_id"], res["status"], res["media_url"])</code></pre>
+
+    <h2>5. ComfyUI 12 GB VRAM Zero-OOM Workflows (ComfyUI-Renderzy v1.1.0)</h2>
+    <p>Keep local Flux/SDXL frame prep on your 8-12 GB GPU and offload video + 48 kHz audio via 3 drag-and-drop JSONs in <a href="https://github.com/victorjones2027/ComfyUI-Renderzy/releases/tag/v1.1.0">ComfyUI-Renderzy v1.1.0</a>: <code>t2v-minimax-h3.json</code> (5 cr = $0.43-$0.57), <code>i2v-wan-3-0-audio.json</code> (6 cr = $0.52-$0.68), and <code>t2v-happywan-audio.json</code> (6 cr = $0.52-$0.68).</p>
+
+    <h2>6. Live Model Links &amp; Open-Source Repositories</h2>
+    <ul>
+      <li><a href="https://renderzy.com/minimax-h3/?utm_source=ghpages&amp;utm_campaign=pmf10d">MiniMax H3 Video (5 cr / 5s 768P-lite)</a></li>
+      <li><a href="https://renderzy.com/happywan/?utm_source=ghpages&amp;utm_campaign=pmf10d">HappyWan 48 kHz Synchronized Audio Video (6 cr / 5s)</a></li>
+      <li><a href="https://renderzy.com/wan-3-0/?utm_source=ghpages&amp;utm_campaign=pmf10d">Wan 3.0 Video + Audio (US/EU No HTTP 451, 6 cr / 5s)</a></li>
+      <li><a href="https://renderzy.com/qwen-image-2-1/?utm_source=ghpages&amp;utm_campaign=pmf10d">Qwen Image 2.1 &amp; 3.0 (1 cr)</a> · <a href="https://renderzy.com/seedream-5-5/?utm_source=ghpages&amp;utm_campaign=pmf10d">Seedream 5.5 (1 cr)</a> · <a href="https://renderzy.com/minimax-h3-image/?utm_source=ghpages&amp;utm_campaign=pmf10d">MiniMax H3 Image (1 cr)</a></li>
+      <li><a href="https://openwebui.com/posts/174c3302-64ce-4a87-b2cc-6b9f1507b915">Open WebUI 1-Click Community Tool</a> · <a href="https://github.com/victorjones2027/dify-plugin-renderzy">Dify Plugin (MIT)</a></li>
+    </ul>
+
+    <footer>
+      Published by <a href="https://renderzy.com/?utm_source=ghpages&amp;utm_campaign=pmf10d">Renderzy</a> · One-time non-expiring packs from $3.99 Trial (35 cr = 7 MiniMax H3 clips) · 100% auto-refund on failed renders · <a href="./index.html">Back to Cost Benchmark Hub</a> · <a href="./mcp-and-n8n.html">MCP &amp; n8n Guide</a>
+    </footer>
+  </div>
+</body>
+</html>
