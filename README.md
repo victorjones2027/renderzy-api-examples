@@ -1,5 +1,7 @@
 # Renderzy API Examples & Zero-Dependency SDKs (TypeScript, Python, Next.js, Cloudflare Workers, n8n, Make.com, Dify, MCP)
 
+![12 GB VRAM Local OOM vs Pay-Per-Clip Cloud Video API (docs/assets/12gb-vram-vs-cloud-api-2026.png)](docs/assets/12gb-vram-vs-cloud-api-2026.png)
+
 Drop-in single-file zero-dependency SDKs, framework adapters, and no-code blueprints for the [Renderzy REST API v1](https://renderzy.com/docs/) -- pay-per-clip AI video and image generation with **no monthly subscription** (one-time non-expiring packs from **[$3.99 Trial = 7 MiniMax H3 clips](https://renderzy.com/pricing/#trial)**, **7-day full refund on unused packs**, and **100% automatic refund on failed renders**).
 
 ## Drop-In Single-File Zero-Dependency SDKs (`sdk/`)
