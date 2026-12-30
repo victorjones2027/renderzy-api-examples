@@ -162,7 +162,7 @@ paths:
                     lastFrameUrl:
                       type: string
                       format: uri
-                      description: "Optional signed URL from /api/v1/uploads/frame for Start/End Frame video transitions"
+                      description: "Optional signed last-frame URL from /api/v1/uploads/frame (standalone OK on minimax-h3 & happywan; wan-3-0 requires firstFrameUrl whenever lastFrameUrl is set)"
                     referenceImageUrls:
                       type: array
                       items:

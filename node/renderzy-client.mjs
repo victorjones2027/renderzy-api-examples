@@ -34,20 +34,22 @@ export async function generateAndWait({
   const createRes = await fetch(`${BASE_URL}/api/v1/generate`, {
     method: "POST",
     headers,
-    body: JSON.stringify({ modelSlug, prompt, ...params }),
+    body: JSON.stringify({ modelSlug, prompt, params }),
   });
   const created = await createRes.json();
   if (!createRes.ok) throw new Error(JSON.stringify(created));
 
-  const jobId = created.jobId || created.id;
-  if (!jobId) return created;
+  const job = created.job || created;
+  const jobId = job.id || created.jobId || created.id;
+  if (!jobId || ["succeeded", "failed"].includes(job.status)) return created;
 
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const pollRes = await fetch(`${BASE_URL}/api/v1/jobs/${jobId}`, { headers });
-    const status = await pollRes.json();
-    if (["completed", "succeeded", "failed", "error"].includes(status.status)) {
-      return status;
+    const polled = await pollRes.json();
+    const pjob = polled.job || polled;
+    if (["completed", "succeeded", "failed", "error"].includes(pjob.status)) {
+      return polled;
     }
     await new Promise((r) => setTimeout(r, pollIntervalMs));
   }

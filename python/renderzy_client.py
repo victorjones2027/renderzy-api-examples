@@ -60,20 +60,24 @@ def generate_and_wait(
         raise RuntimeError(
             "Set RENDERZY_API_KEY first (https://renderzy.com/account/#api-keys)"
         )
-    body: dict[str, Any] = {"modelSlug": model_slug, "prompt": prompt}
-    if params:
-        body.update(params)
+    body: dict[str, Any] = {
+        "modelSlug": model_slug,
+        "prompt": prompt,
+        "params": params or {},
+    }
 
     created = api_request("/api/v1/generate", method="POST", payload=body)
-    job_id = created.get("jobId") or created.get("id")
-    if not job_id:
+    job = created.get("job") if isinstance(created.get("job"), dict) else created
+    job_id = job.get("id") or created.get("jobId") or created.get("id")
+    if not job_id or job.get("status") in ("succeeded", "failed"):
         return created
 
     deadline = time.time() + timeout
     while time.time() < deadline:
-        status = api_request(f"/api/v1/jobs/{job_id}")
-        if status.get("status") in ("completed", "succeeded", "failed", "error"):
-            return status
+        polled = api_request(f"/api/v1/jobs/{job_id}")
+        pjob = polled.get("job") if isinstance(polled.get("job"), dict) else polled
+        if pjob.get("status") in ("completed", "succeeded", "failed", "error"):
+            return polled
         time.sleep(poll_interval)
     raise TimeoutError(f"Job {job_id} did not finish within {timeout}s")
 
