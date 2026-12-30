@@ -50,14 +50,14 @@ Copy-paste one zero-dependency file straight into your existing agent or batch s
 
 ## Supported Models
 
-| Model | `modelSlug` | Modality | Base Credits | Native Audio | Model Page |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **MiniMax H3 Video** | `minimax-h3` | T2V / I2V | 5 cr (5s 768P-lite) | No | [MiniMax H3](https://renderzy.com/minimax-h3/) |
-| **HappyWan Video** | `happywan` | T2V / I2V | 6 cr (5s) | Yes (48 kHz) | [HappyWan](https://renderzy.com/happywan/) |
-| **Wan 3.0 Video** | `wan-3-0` | T2V / I2V | 6 cr (5s) | Yes | [Wan 3.0](https://renderzy.com/wan-3-0/) |
-| **Qwen Image 2.1 & 3.0** | `qwen-image-2-1` | T2I | 1 cr | — | [Qwen Image](https://renderzy.com/qwen-image-2-1/) |
-| **Seedream 5.5** | `seedream-5-5` | T2I | 1 cr | — | [Seedream 5.5](https://renderzy.com/seedream-5-5/) |
-| **MiniMax H3 Image** | `minimax-h3-image` | T2I | 1 cr | — | [MiniMax H3 Image](https://renderzy.com/minimax-h3-image/) |
+| Model | `modelSlug` | Modality | Base Credits | Native Capabilities | Model Page |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| **MiniMax H3 Video** | `minimax-h3` | Video | **3 cr** (5s `480P-lite`) · 5 cr (`768P-lite`) | Start/End Frames · up to 5 Reference Images ($0 surcharge) · prompt ≤ 7,000 | [MiniMax H3](https://renderzy.com/minimax-h3/) |
+| **HappyWan Video** | `happywan` | Video + 48kHz Audio | 6 cr (5s) | Start/End Frames · up to 5 Reference Images · `negativePrompt` ≤ 500 · prompt ≤ 10,000 | [HappyWan](https://renderzy.com/happywan/) |
+| **Wan 3.0 Video** | `wan-3-0` | Video + Audio (US/EU) | 6 cr (5s) | First / First+Last Frames · up to 5 Reference Images · `negativePrompt` ≤ 500 · prompt ≤ 10,000 | [Wan 3.0](https://renderzy.com/wan-3-0/) |
+| **Qwen Image 2.1 & 3.0** | `qwen-image-2-1` | Image / Multi-Ref Edit | 1 cr (3.0 Pro 2K: 2 cr) | Multi-Ref Edit (2.1 Pro ≤ 5, 3.0 ≤ 3) · `negativePrompt` ≤ 500 · prompt ≤ 4,500 | [Qwen Image](https://renderzy.com/qwen-image-2-1/) |
+| **Seedream 5.5** | `seedream-5-5` | Image / Multi-Ref Edit | 1 cr | Multi-Ref Edit (≤ 5) · Native Transparent RGBA PNG · prompt ≤ 3,000 | [Seedream 5.5](https://renderzy.com/seedream-5-5/) |
+| **MiniMax H3 Image** | `minimax-h3-image` | Image / Multi-Ref Edit | 1 cr | Multi-Ref Edit (≤ 5 via `/v1/images/edits`) · 1K/2K · prompt ≤ 10,000 | [MiniMax H3 Image](https://renderzy.com/minimax-h3-image/) |
 
 Live pricing (no API key required): [`GET https://renderzy.com/api/pricing`](https://renderzy.com/api/pricing) · Full pricing table: [renderzy.com/pricing/](https://renderzy.com/pricing/)
 
@@ -86,12 +86,17 @@ Live pricing (no API key required): [`GET https://renderzy.com/api/pricing`](htt
 python -m unittest discover -s tests -v
 ```
 
-## Links
+## Links & Technical Guides
 
 - Homepage: https://renderzy.com/
 - API v1 Reference: https://renderzy.com/docs/
 - Pricing & Credit Packs: https://renderzy.com/pricing/
 - Live Pricing JSON: https://renderzy.com/api/pricing
+- [Pay-As-You-Go AI Video API (No Subscription Break-Even Math)](https://renderzy.com/compare/pay-as-you-go-ai-video-api/)
+- [Wan 3.0 vs MiniMax H3 (+ HappyWan) Side-by-Side Comparison](https://renderzy.com/compare/wan-3-0-vs-minimax-h3/)
+- [HappyWan API, n8n & MCP Integration Guide](https://renderzy.com/docs/happywan-api-n8n-mcp/)
+- [ComfyUI Wan 12 GB VRAM OOM Fix & Hybrid Cloud Offload Guide](https://renderzy.com/guides/comfyui-wan-out-of-memory-12gb/)
+- [Seedream 5.5 Native Transparent RGBA PNG API Guide](https://renderzy.com/docs/seedream-5-5-transparent-background-api/)
 - Per-Second Cost Benchmark CLI: https://github.com/victorjones2027/ai-video-cost-benchmark
 - License: MIT
 
