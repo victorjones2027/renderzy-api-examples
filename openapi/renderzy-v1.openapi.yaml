@@ -122,7 +122,7 @@ paths:
                   type: string
                   minLength: 3
                   maxLength: 10000
-                  description: Per-model limit: seedream-5-5 3,000; qwen-image-2-1 4,500; minimax-h3 7,000; happywan/wan-3-0/minimax-h3-image 10,000.
+                  description: "Per-model limit: seedream-5-5 3,000; qwen-image-2-1 4,500; minimax-h3 7,000; happywan/wan-3-0/minimax-h3-image 10,000."
                 params:
                   type: object
                   properties:
