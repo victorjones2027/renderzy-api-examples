@@ -70,8 +70,8 @@ def renderzy_generate_media(
 
     Args:
         model_slug: One of minimax-h3, happywan, wan-3-0, qwen-image-2-1, seedream-5-5, minimax-h3-image.
-        prompt: Text prompt (3-2000 characters).
-        params: Optional model parameters (e.g. resolution, duration, ratio, audio, firstFrameUrl).
+        prompt: Text prompt (3 chars up to per-model limit: 3000-10000 chars).
+        params: Optional model parameters (e.g. resolution incl. 480P-lite, duration, ratio, audio, firstFrameUrl, lastFrameUrl, referenceImageUrls, negativePrompt).
         api_key: Optional override; defaults to RENDERZY_API_KEY env var.
         base_url: Optional override; defaults to https://renderzy.com.
         poll_interval_sec: Seconds between async status polls.

@@ -24,6 +24,9 @@ export interface MiniMaxH3Params {
   duration?: 5 | 8;
   ratio?: VideoRatio;
   firstFrameUrl?: string;
+  lastFrameUrl?: string;
+  /** Up to 5 signed image URLs ($0 extra fee). Mutually exclusive with firstFrameUrl/lastFrameUrl. */
+  referenceImageUrls?: string[];
 }
 
 export interface HappyWanParams {
@@ -32,6 +35,11 @@ export interface HappyWanParams {
   ratio?: VideoRatio;
   audio?: boolean;
   firstFrameUrl?: string;
+  lastFrameUrl?: string;
+  /** Up to 5 signed image URLs. Mutually exclusive with firstFrameUrl/lastFrameUrl. */
+  referenceImageUrls?: string[];
+  /** Optional negative prompt (<= 500 chars). */
+  negativePrompt?: string;
 }
 
 export interface Wan30Params {
@@ -40,6 +48,11 @@ export interface Wan30Params {
   ratio?: VideoRatio;
   audio?: boolean;
   firstFrameUrl?: string;
+  lastFrameUrl?: string;
+  /** Up to 5 signed image URLs. Mutually exclusive with firstFrameUrl/lastFrameUrl. */
+  referenceImageUrls?: string[];
+  /** Optional negative prompt (<= 500 chars). */
+  negativePrompt?: string;
 }
 
 export interface ImageParams {
@@ -48,6 +61,10 @@ export interface ImageParams {
   area?: "1K" | "2K";
   background?: "auto" | "transparent";
   promptExtend?: boolean;
+  /** Optional Image-to-Image / Multi-Ref signed URLs (up to 5; Qwen 3.0 presets cap at 3). */
+  referenceImageUrls?: string[];
+  /** Optional negative prompt (<= 500 chars, supported on qwen-image-2-1). */
+  negativePrompt?: string;
 }
 
 export type GenerationParams =

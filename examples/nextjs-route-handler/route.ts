@@ -62,8 +62,8 @@ export async function POST(request: Request): Promise<Response> {
   if (!ALLOWED_MODELS.has(modelSlug)) {
     return json({ error: "Unsupported modelSlug.", allowedModels: Array.from(ALLOWED_MODELS) }, 400);
   }
-  if (prompt.length < 3 || prompt.length > 2000) {
-    return json({ error: "Prompt must be between 3 and 2000 characters." }, 400);
+  if (prompt.length < 3 || prompt.length > 10000) {
+    return json({ error: "Prompt must be between 3 and 10,000 characters (exact cap enforced per model)." }, 400);
   }
 
   const upstream = await fetch(`${baseUrl}/api/v1/generate`, {

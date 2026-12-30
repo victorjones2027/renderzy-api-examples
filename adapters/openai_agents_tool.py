@@ -70,7 +70,7 @@ OPENAI_FUNCTION_TOOLS: List[Dict[str, Any]] = [
                 },
                 "prompt": {
                     "type": "string",
-                    "description": "Generation prompt (3-2000 characters).",
+                    "description": "Generation prompt (3 chars up to per-model cap: 3000-10000 chars).",
                 },
                 "params": {
                     "type": "object",

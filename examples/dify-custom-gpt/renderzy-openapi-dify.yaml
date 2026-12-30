@@ -136,14 +136,14 @@ components:
         prompt:
           type: string
           minLength: 3
-          maxLength: 2000
-          description: Visual and motion description (include sound cues for happywan or wan-3-0)
+          maxLength: 10000
+          description: Visual and motion description (per-model cap: seedream-5-5 3000, qwen-image-2-1 4500, minimax-h3 7000, happywan/wan-3-0/minimax-h3-image 10000)
         params:
           type: object
           properties:
             resolution:
               type: string
-              description: "minimax-h3: 768P-lite (5cr) | 768P (9cr) | 2K (15cr); happywan/wan-3-0: 480P (6cr) | 720P (11cr) | 1080P (22cr)"
+              description: "minimax-h3: 480P-lite (3cr) | 768P-lite (5cr) | 768P (9cr) | 2K (15cr); happywan/wan-3-0: 480P (6cr) | 720P (11cr) | 1080P (22cr)"
             duration:
               type: integer
               description: "Clip duration in seconds (minimax-h3: 5|8; wan-3-0: 5|10; happywan: 5|10|15)"
@@ -159,7 +159,21 @@ components:
             firstFrameUrl:
               type: string
               format: uri
-              description: "Optional signed first-frame URL from POST /api/v1/uploads/frame for Image-to-Video"
+              description: "Optional signed first-frame URL from POST /api/v1/uploads/frame for Start/End Frame I2V"
+            lastFrameUrl:
+              type: string
+              format: uri
+              description: "Optional signed last-frame URL from POST /api/v1/uploads/frame for Start/End Frame transitions"
+            referenceImageUrls:
+              type: array
+              items:
+                type: string
+                format: uri
+              description: "Optional signed reference image URLs (up to 5; Qwen 3.0 up to 3; mutually exclusive with firstFrameUrl/lastFrameUrl on video)"
+            negativePrompt:
+              type: string
+              maxLength: 500
+              description: "Optional negative prompt (<= 500 chars; supported on happywan, wan-3-0, qwen-image-2-1)"
     GenerateResponse:
       type: object
       properties:

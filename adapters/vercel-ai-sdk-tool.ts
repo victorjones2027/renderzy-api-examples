@@ -57,7 +57,7 @@ export function createRenderzyVideoTool(options: RenderzyToolOptions = {}) {
           type: "string",
           enum: ["minimax-h3", "happywan", "wan-3-0", "qwen-image-2-1", "seedream-5-5", "minimax-h3-image"],
         },
-        prompt: { type: "string", minLength: 3, maxLength: 2000 },
+        prompt: { type: "string", minLength: 3, maxLength: 10000 },
         params: { type: "object", additionalProperties: true },
       },
     },

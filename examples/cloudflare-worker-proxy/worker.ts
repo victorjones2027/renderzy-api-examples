@@ -121,8 +121,8 @@ export default {
       if (!ALLOWED_MODELS.has(modelSlug)) {
         return jsonResponse({ error: "Unsupported modelSlug." }, 400, request, env);
       }
-      if (prompt.length < 3 || prompt.length > 2000) {
-        return jsonResponse({ error: "Prompt must be 3-2000 characters." }, 400, request, env);
+      if (prompt.length < 3 || prompt.length > 10000) {
+        return jsonResponse({ error: "Prompt must be 3-10,000 characters (exact cap enforced per model upstream)." }, 400, request, env);
       }
 
       const upstream = await fetch(`${baseUrl}/api/v1/generate`, {
